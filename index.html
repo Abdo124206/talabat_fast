@@ -42,14 +42,13 @@ main{padding:16px}
 .sheet{background:var(--glass);border:1px solid var(--hair);border-radius:22px;padding:18px;margin-bottom:14px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 12px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06)}
 .sheet h2{font-size:16px;font-weight:900;margin-bottom:14px;color:var(--g1);display:flex;align-items:center;gap:8px}
 .sheet h2 small{font-weight:400;color:var(--mute);font-size:12px}
-/* tiers */
-.tier{display:flex;gap:10px;margin-bottom:10px}.tier:last-child{margin-bottom:0}
-.fee{flex:0 0 58px;border-radius:14px;background:var(--gold);color:#3a0710;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:22px;line-height:1;box-shadow:0 6px 14px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.5)}
-.fee small{font-size:10px;font-weight:700;margin-top:3px}
-.chips{display:flex;flex-wrap:wrap;gap:7px;flex:1;align-content:center}
+/* places */
+.places{display:flex;flex-wrap:wrap;gap:8px}
 .chip{font-family:inherit;font-size:14px;font-weight:600;color:var(--txt);background:rgba(0,0,0,.28);border:1px solid var(--hair);border-radius:999px;padding:9px 14px;cursor:pointer;transition:.18s}
 .chip:active{transform:scale(.95)}
 .chip.on{background:var(--gold);color:#3a0710;border-color:transparent;font-weight:900;box-shadow:0 4px 14px rgba(212,164,58,.4)}
+.other-wrap{display:none;margin-top:12px}
+.other-wrap.show{display:block}
 /* fields */
 .f{margin-bottom:14px}.f:last-child{margin-bottom:0}
 label{display:block;font-size:13px;font-weight:700;color:var(--g1);margin-bottom:6px}
@@ -81,10 +80,7 @@ input[type=tel]{direction:ltr;text-align:right}
 .err.show{display:block}
 /* bar */
 .bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:5;display:flex;gap:14px;align-items:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:rgba(20,4,10,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--hair)}
-.tot small{display:block;font-size:11px;color:var(--mute)}
-.tot b{font-size:26px;font-weight:900;line-height:1.1;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
-.tot b i{font-style:normal;font-size:12px;margin-right:4px}
-.send{flex:1;position:relative;overflow:hidden;font-family:inherit;font-size:16px;font-weight:900;color:#fff;background:linear-gradient(135deg,#2fd06b,#15803d);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:15px 10px;cursor:pointer;box-shadow:0 8px 22px rgba(31,168,85,.38)}
+.send{width:100%;position:relative;overflow:hidden;font-family:inherit;font-size:16px;font-weight:900;color:#fff;background:linear-gradient(135deg,#2fd06b,#15803d);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:15px 10px;cursor:pointer;box-shadow:0 8px 22px rgba(31,168,85,.38)}
 .send::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:shine 4.5s 1.5s infinite}
 @keyframes shine{0%{left:-60%}30%,100%{left:140%}}
 .send:active{transform:scale(.97)}
@@ -115,9 +111,14 @@ body.tracking main>.sheet:not(#track),body.tracking .bar,body.tracking .seg{disp
     <div class="tk-i" id="tkI"></div><div class="tk-s" id="tkS"></div><div class="tk-d" id="tkD"></div>
     <button type="button" class="tk-b" id="tkB"></button>
   </section>
+
   <section class="sheet">
-    <h2>وجهة التوصيل <small>اختر قريتك</small></h2>
-    <div id="tiers"></div>
+    <h2>أنت فين دلوقتي؟ <small>اختر مكانك</small></h2>
+    <div class="places" id="places"></div>
+    <div class="other-wrap" id="otherWrap">
+      <label for="otherPlace">اكتب اسم المكان الآخر <span class="req">*</span></label>
+      <input id="otherPlace" placeholder="اكتب قريتك أو منطقتك أو المكان اللي أنت فيه...">
+    </div>
   </section>
 
   <section class="sheet">
@@ -154,7 +155,6 @@ body.tracking main>.sheet:not(#track),body.tracking .bar,body.tracking .seg{disp
 </main>
 
 <div class="bar">
-  <div class="tot"><small>تكلفة التوصيل</small><b id="tVal">—</b></div>
   <button type="button" class="send" id="send">إرسال الطلب عبر واتساب</button>
 </div>
 </div>
@@ -164,11 +164,11 @@ body.tracking main>.sheet:not(#track),body.tracking .bar,body.tracking .seg{disp
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-const TIERS=[{fee:15,v:["مؤنسة","منشأة جريس"]},{fee:20,v:["الإسعاف","عزبة بهجت أو طعيمة","طهواي"]},{fee:30,v:["شما","كفر الطرينة أو دلهمو","محطة الرملة"]}];
+const PLACES=["مؤنسة","منشأة جريس","الإسعاف","عزبة بهجت أو طعيمة","طهواي","شما","كفر الطرينة أو دلهمو","محطة الرملة","مكان آخر"];
 const OFFICES=[{n:"أ/ عبد الحميد محمد",p:"01284225716",w:"201284225716"},{n:"أ/ محمد محروس",p:"01284252387",w:"201284252387"}];
 const QUICK=["🥬 خضار وفاكهة","💊 صيدلية","🛒 سوبر ماركت","🥖 مخبز","🍗 أكل جاهز"];
 const $=id=>document.getElementById(id);
-let mode="order",village="",fee=null,office=0,pax=1,loc="";
+let mode="order",selectedPlace="",office=0,pax=1,loc="";
 let db=null,auth=null;
 try{if(window.FB_CONFIG&&window.firebase&&FB_CONFIG.projectId&&!/ضع_هنا/.test(FB_CONFIG.projectId)){firebase.initializeApp(FB_CONFIG);db=firebase.firestore();auth=firebase.auth()}}catch(e){}
 const ensureUid=()=>auth?auth.signInAnonymously().then(c=>c.user.uid).catch(()=>null):Promise.resolve(null);
@@ -183,12 +183,19 @@ async function saveOrder(o){
   }catch(e){return null}
 }
 
-$("tiers").innerHTML=TIERS.map(t=>`<div class="tier"><div class="fee">${t.fee}<small>جنيه</small></div><div class="chips">${t.v.map(v=>`<button type="button" class="chip" data-v="${v}" data-f="${t.fee}">${v}</button>`).join("")}</div></div>`).join("");
-document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{
-  document.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));
-  c.classList.add("on");village=c.dataset.v;fee=+c.dataset.f;
-  $("tVal").innerHTML=`${fee}<i>جنيه</i>`;
+$("places").innerHTML=PLACES.map(p=>`<button type="button" class="chip" data-p="${p}">${p}</button>`).join("");
+document.querySelectorAll("#places .chip").forEach(c=>{
+  c.onclick=()=>{
+    document.querySelectorAll("#places .chip").forEach(x=>x.classList.remove("on"));
+    c.classList.add("on");
+    selectedPlace=c.dataset.p;
+    const isOther=selectedPlace==="مكان آخر";
+    $("otherWrap").classList.toggle("show",isOther);
+    if(isOther)$("otherPlace").focus();
+    else $("otherPlace").classList.remove("bad");
+  };
 });
+
 $("quick").innerHTML=QUICK.map(q=>`<button type="button">${q}</button>`).join("");
 $("quick").querySelectorAll("button").forEach(b=>b.onclick=()=>{const d=$("details");d.value+=(d.value&&!d.value.endsWith("\n")?"\n":"")+b.textContent+": ";d.focus()});
 $("offices").innerHTML=OFFICES.map((o,i)=>`<label class="office ${i?"":"on"}"><input type="radio" name="of" value="${i}" ${i?"":"checked"}><div><b>${o.n}</b><span>${o.p}</span></div></label>`).join("");
@@ -218,9 +225,23 @@ $("gps").onclick=()=>{
 };
 
 $("send").onclick=async()=>{
-  const name=$("name").value.trim(),phone=$("phone").value.trim(),addr=$("address").value.trim();
-  const miss=[];["tiers","details","from","to","name","phone"].forEach(i=>$(i).classList.remove("bad"));
-  if(!village){miss.push("القرية");$("tiers").classList.add("bad")}
+  const name=$("name").value.trim(),phone=$("phone").value.trim(),addr=$("address").value.trim(),otherVal=$("otherPlace").value.trim();
+  const miss=[];["places","otherPlace","details","from","to","name","phone"].forEach(i=>$(i).classList.remove("bad"));
+  let finalPlace="";
+  if(!selectedPlace){
+    miss.push("مكانك الحالي");
+    $("places").classList.add("bad");
+  }else if(selectedPlace==="مكان آخر"){
+    if(!otherVal){
+      miss.push("اسم المكان الآخر");
+      $("otherPlace").classList.add("bad");
+    }else{
+      finalPlace=otherVal;
+    }
+  }else{
+    finalPlace=selectedPlace;
+  }
+
   let body="";
   if(mode==="order"){body=$("details").value.trim();if(!body){miss.push("تفاصيل الطلب");$("details").classList.add("bad")}}
   else{
@@ -234,14 +255,16 @@ $("send").onclick=async()=>{
   const er=$("err");
   if(miss.length){er.textContent="من فضلك أكمل: "+miss.join("، ");er.classList.add("show");er.scrollIntoView({behavior:"smooth",block:"center"});return}
   er.classList.remove("show");
+
   let m=`🔔 *طلب جديد — طلبات في السريع*\n━━━━━━━━━━━━━━\n`;
-  m+=`📌 *الخدمة:* ${mode==="order"?"🛍️ طلبات ومشتريات":"🚗 مشوار (أوبر)"}\n🏘️ *القرية:* ${village}\n💰 *تكلفة التوصيل:* ${fee} جنيه\n`;
+  m+=`📌 *الخدمة:* ${mode==="order"?"🛍️ طلبات ومشتريات":"🚗 مشوار (أوبر)"}\n📍 *المكان:* ${finalPlace}\n`;
   m+=`📝 *${mode==="order"?"تفاصيل الطلب":"تفاصيل المشوار"}:*\n${body}\n`;
   if(addr)m+=`🏠 *العنوان / العلامة المميزة:* ${addr}\n`;
-  if(loc)m+=`📍 *الموقع على الخريطة:* ${loc}\n`;
+  if(loc)m+=`🗺️ *الموقع على الخريطة:* ${loc}\n`;
   m+=`━━━━━━━━━━━━━━\n👤 *الاسم:* ${name}\n📱 *الموبايل:* ${phone}`;
+
   $("send").disabled=true;$("send").textContent="جارٍ الإرسال...";
-  const oid=await saveOrder({service:mode,village,fee,details:body,address:addr,loc,name,phone,office:OFFICES[office].n});
+  const oid=await saveOrder({service:mode,village:finalPlace,details:body,address:addr,loc,name,phone,office:OFFICES[office].n});
   if(oid)track(oid);
   $("send").disabled=false;setMode(mode);
   window.location.href=`https://wa.me/${OFFICES[office].w}?text=${encodeURIComponent(m)}`;
@@ -270,7 +293,7 @@ async function track(id){
   const ref=db.collection("orders").doc(id);
   tUnsub=ref.onSnapshot(s=>{
     if(!s.exists){if(!s.metadata.hasPendingWrites){wipe();document.body.classList.remove("tracking")}return}
-    const o=s.data(),sum=o.village+" • "+o.fee+" جنيه\n"+o.details;
+    const o=s.data(),sum=o.village+"\n"+o.details;
     if(o.status==="new")showTrack("🔎","تم استلام طلبك — جارٍ البحث عن مندوب",sum+"\n\nتقدر تقفل الصفحة وترجع تتابعه في أي وقت.",{t:"إلغاء الطلب",f:()=>{if(confirm("إلغاء الطلب؟"))ref.update({status:"cancelled"}).catch(()=>{})}});
     else if(o.status==="accepted")showTrack("🛵","المندوب "+(o.worker||"")+" استلم طلبك وفي الطريق",sum,null);
     else{
