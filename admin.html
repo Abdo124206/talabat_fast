@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14040a">
+<title>لوحة الإدارة — طلبات في السريع</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14040a;--g1:#f9e29c;--g2:#d4a43a;--gold:linear-gradient(135deg,#f9e29c,#d4a43a 45%,#a8741a);--txt:#f7ecd9;--mute:#b9a48a;--hair:rgba(212,164,58,.28);--glass:rgba(255,255,255,.05);--red:#ff7b7b;--grn:#6fe39a;--blu:#7bb8ff}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Cairo',Tahoma,sans-serif;background:radial-gradient(100% 40% at 50% 0,rgba(212,164,58,.18),transparent 60%),linear-gradient(180deg,#2a0711,var(--bg) 50%);color:var(--txt);min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top,0px)) 14px 40px}
+h1{font-size:24px;font-weight:900;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.btn{font-family:inherit;font-size:13px;font-weight:700;border-radius:10px;border:1px solid var(--hair);background:transparent;color:var(--g1);padding:8px 12px;cursor:pointer}
+.btn.gold{background:var(--gold);color:#3a0710;border:0}.btn.red{color:var(--red);border-color:rgba(255,123,123,.4)}.btn.grn{color:var(--grn);border-color:rgba(111,227,154,.4)}
+.box{background:var(--glass);border:1px solid var(--hair);border-radius:18px;padding:16px;margin-bottom:12px}
+input,select{width:100%;font-family:inherit;font-size:16px;color:var(--txt);background:rgba(0,0,0,.4);border:1px solid var(--hair);border-radius:12px;padding:12px;outline:none;margin-bottom:10px}
+input:focus,select:focus{border-color:var(--g2)}
+.login{max-width:380px;margin:12vh auto 0}.login h1{text-align:center;margin-bottom:16px}
+.err{color:var(--red);font-size:13px;font-weight:600;min-height:18px;margin-bottom:8px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}.tabs .btn{flex:1;padding:11px}.tabs .on{background:var(--gold);color:#3a0710;border:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat{background:var(--glass);border:1px solid var(--hair);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font-size:24px;font-weight:900;color:var(--g1)}.stat small{font-size:11px;color:var(--mute)}
+.filters{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:4px}
+.filters .btn{white-space:nowrap}.filters .on{background:var(--gold);color:#3a0710;border:0}
+.o{border-right:4px solid var(--g2)}.o.new{border-right-color:var(--blu)}.o.done{border-right-color:var(--grn);opacity:.8}.o.cancelled{border-right-color:var(--red);opacity:.6}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.badge{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;border:1px solid var(--hair)}
+.fee{font-weight:900;color:var(--g1);font-size:18px}
+.det{white-space:pre-wrap;margin:10px 0;line-height:1.8;font-size:15px}
+.meta{font-size:13px;color:var(--mute);line-height:1.9}.meta a{color:var(--g1)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.acts select{width:auto;margin:0;padding:8px;font-size:13px}
+.empty{text-align:center;color:var(--mute);padding:30px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div id="loginV" class="login box hide">
+  <h1>لوحة الإدارة</h1>
+  <input id="em" type="email" placeholder="البريد الإلكتروني" dir="ltr" autocomplete="username">
+  <input id="pw" type="password" placeholder="كلمة المرور" dir="ltr" autocomplete="current-password">
+  <div class="err" id="lerr"></div>
+  <button class="btn gold" id="lbtn" style="width:100%;padding:13px;font-size:16px">دخول</button>
+</div>
+
+<div id="appV" class="hide">
+  <div class="top"><h1>لوحة الإدارة</h1><button class="btn" id="out">خروج</button></div>
+  <div class="tabs"><button class="btn on" data-t="o">الطلبات</button><button class="btn" data-t="w">العمال</button></div>
+
+  <div id="tO">
+    <div class="stats">
+      <div class="stat"><b id="sN">0</b><small>طلبات نشطة الآن</small></div>
+      <div class="stat"><b id="sD">0</b><small>تم توصيلها اليوم</small></div>
+      <div class="stat"><b id="sM">0</b><small>إيراد اليوم (ج)</small></div>
+    </div>
+    <div class="filters" id="flt"></div>
+    <div id="list"></div>
+  </div>
+
+  <div id="tW" class="hide">
+    <div class="box">
+      <input id="wn" placeholder="اسم العامل">
+      <input id="wu" placeholder="اسم المستخدم (إنجليزي، مثال: ahmed)" dir="ltr" autocapitalize="none">
+      <input id="wp" type="text" placeholder="الرقم السري (6 أحرف أو أرقام على الأقل)" dir="ltr">
+      <button class="btn gold" id="wadd" style="width:100%;padding:12px">إضافة عامل</button>
+    </div>
+    <div id="wlist"></div>
+  </div>
+</div>
+</div>
+
+<script src="config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+if(window.firebase&&window.FB_CONFIG&&!/ضع_هنا/.test(FB_CONFIG.projectId||"")){
+firebase.initializeApp(FB_CONFIG);
+const auth=firebase.auth(),db=firebase.firestore(),TS=firebase.firestore.FieldValue.serverTimestamp;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ST={new:"🆕 جديد",accepted:"🛵 مع عامل",done:"✅ تم التوصيل",cancelled:"❌ ملغي"};
+let orders=[],workers=[],filter="all",first=true,u1,u2,u3,stats={};
+
+function beep(){try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.setValueAtTime(.25,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.7);o.start();o.stop(c.currentTime+.7)}catch(e){}}
+const fmt=t=>t&&t.toDate?t.toDate().toLocaleString("ar-EG",{hour:"2-digit",minute:"2-digit",day:"numeric",month:"short"}):"الآن";
+const dayKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const isToday=t=>t&&t.toDate&&t.toDate().toDateString()===new Date().toDateString();
+
+$("lbtn").onclick=async()=>{
+  $("lerr").textContent="";
+  try{await auth.signInWithEmailAndPassword($("em").value.trim(),$("pw").value)}
+  catch(e){$("lerr").textContent="البريد أو كلمة المرور غير صحيحة."}
+};
+$("out").onclick=()=>auth.signOut();
+auth.onAuthStateChanged(u=>{
+  const ok=u&&!u.isAnonymous;
+  $("loginV").classList.toggle("hide",!!ok);$("appV").classList.toggle("hide",!ok);
+  if(u1){u1();u1=null}if(u2){u2();u2=null}if(u3){u3();u3=null}
+  if(!ok)return;
+  first=true;
+  u1=db.collection("orders").orderBy("createdAt","desc").limit(150).onSnapshot(s=>{
+    if(!first)s.docChanges().forEach(c=>{if(c.type==="added"&&!c.doc.metadata.hasPendingWrites)beep()});
+    first=false;orders=s.docs.map(d=>({id:d.id,...d.data()}));render();
+    orders.forEach(o=>{if(o.status==="done"||o.status==="cancelled"){const t=o.doneAt||o.createdAt;if(t&&t.toDate&&Date.now()-t.toDate().getTime()>6*3600e3)db.collection("orders").doc(o.id).delete().catch(()=>{})}});
+  });
+  u2=db.collection("workers").onSnapshot(s=>{workers=s.docs.map(d=>({id:d.id,...d.data()}));renderW();render()});
+  u3=db.collection("stats").doc(dayKey()).onSnapshot(s=>{stats=s.exists?s.data():{};render()},()=>{});
+});
+
+document.querySelectorAll(".tabs .btn").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tabs .btn").forEach(x=>x.classList.toggle("on",x===b));
+  $("tO").classList.toggle("hide",b.dataset.t!=="o");$("tW").classList.toggle("hide",b.dataset.t!=="w");
+});
+
+const FL=[["all","الكل"],["new","جديد"],["accepted","مع عامل"],["done","تم"],["cancelled","ملغي"]];
+function render(){
+  $("flt").innerHTML=FL.map(([k,t])=>`<button class="btn ${filter===k?"on":""}" data-f="${k}">${t}</button>`).join("");
+  $("flt").querySelectorAll("button").forEach(b=>b.onclick=()=>{filter=b.dataset.f;render()});
+  $("sN").textContent=orders.filter(o=>o.status==="new"||o.status==="accepted").length;$("sD").textContent=stats.done||0;$("sM").textContent=stats.revenue||0;
+  const L=orders.filter(o=>filter==="all"||o.status===filter);
+  $("list").innerHTML=L.length?L.map(card).join(""):'<div class="empty">لا توجد طلبات هنا.</div>';
+}
+function card(o){
+  const ph=esc(o.phone),wa="https://wa.me/2"+ph.replace(/^0/,"");
+  const opts=workers.filter(w=>w.active!==false).map(w=>`<option ${w.name===o.worker?"selected":""}>${esc(w.name)}</option>`).join("");
+  const open=o.status==="new"||o.status==="accepted";
+  return `<div class="box o ${o.status}">
+  <div class="row"><span class="badge">${ST[o.status]||o.status}</span><span class="fee">${esc(o.fee)} ج</span></div>
+  <div class="meta" style="margin-top:8px">${o.service==="ride"?"🚗 مشوار":"🛍️ طلبات"} • 🏘️ ${esc(o.village)} • ${fmt(o.createdAt)}</div>
+  <div class="det">${esc(o.details)}</div>
+  <div class="meta">${o.address?"🏠 "+esc(o.address)+"<br>":""}${o.loc?`📍 <a href="${esc(o.loc)}" target="_blank" rel="noopener">الموقع على الخريطة</a><br>`:""}
+  👤 ${esc(o.name)} — <a href="tel:${ph}">${ph}</a> • <a href="${wa}" target="_blank" rel="noopener">واتساب</a>
+  ${o.worker?`<br>🛵 العامل: <b>${esc(o.worker)}</b>`:""}${o.office?`<br>📨 المكتب: ${esc(o.office)}`:""}</div>
+  <div class="acts">
+   ${open?`<select data-as="${o.id}"><option value="">إسناد لعامل…</option>${opts}</select>`:""}
+   ${o.status==="accepted"?`<button class="btn grn" data-a="done" data-id="${o.id}">تم التوصيل</button>`:""}
+   ${open?`<button class="btn red" data-a="cancel" data-id="${o.id}">إلغاء</button>`:""}
+   ${!open?`<button class="btn" data-a="reopen" data-id="${o.id}">إعادة فتح</button><button class="btn red" data-a="del" data-id="${o.id}">حذف</button>`:""}
+  </div></div>`;
+}
+$("list").addEventListener("click",e=>{
+  const b=e.target.closest("[data-a]");if(!b)return;
+  const r=db.collection("orders").doc(b.dataset.id),a=b.dataset.a;
+  if(a==="done"){const o=orders.find(x=>x.id===b.dataset.id)||{},bt=db.batch(),inc=firebase.firestore.FieldValue.increment;bt.update(r,{status:"done",doneAt:TS()});bt.set(db.collection("stats").doc(dayKey()),{done:inc(1),revenue:inc(+o.fee||0)},{merge:true});bt.commit()}
+  if(a==="cancel"&&confirm("إلغاء هذا الطلب؟"))r.update({status:"cancelled"});
+  if(a==="reopen")r.update({status:"new",worker:""});
+  if(a==="del"&&confirm("حذف الطلب نهائياً؟"))r.delete();
+});
+$("list").addEventListener("change",e=>{
+  const s=e.target.closest("[data-as]");if(!s||!s.value)return;
+  db.collection("orders").doc(s.dataset.as).update({status:"accepted",worker:s.value,acceptedAt:TS()});
+});
+
+function renderW(){
+  $("wlist").innerHTML=workers.length?workers.map(w=>`<div class="box row"><div><b>${esc(w.name)}</b><div class="meta" dir="ltr" style="text-align:right">@${esc(w.username)} ${w.active===false?"• موقوف":""}</div></div>
+  <div class="acts" style="margin:0"><button class="btn" data-wt="${w.id}">${w.active===false?"تفعيل":"إيقاف"}</button><button class="btn red" data-wd="${w.id}">حذف</button></div></div>`).join(""):'<div class="empty">لا يوجد عمال بعد. أضف أول عامل من الأعلى.</div>';
+}
+$("wadd").onclick=async()=>{
+  const n=$("wn").value.trim(),un=$("wu").value.trim().toLowerCase(),p=$("wp").value;
+  if(!n||!/^[a-z0-9._-]{3,20}$/.test(un)||p.length<6){alert("اكتب الاسم، واسم مستخدم إنجليزي (3 أحرف على الأقل)، ورقماً سرياً 6 أحرف على الأقل.");return}
+  try{
+    const sec=firebase.apps.find(x=>x.name==="sec")||firebase.initializeApp(FB_CONFIG,"sec");
+    const c=await sec.auth().createUserWithEmailAndPassword(un+"@workers.talabat",p);
+    await db.collection("workers").doc(c.user.uid).set({name:n,username:un,active:true});
+    await sec.auth().signOut();
+    $("wn").value=$("wu").value=$("wp").value="";
+  }catch(e){alert(e.code==="auth/email-already-in-use"?"اسم المستخدم مستخدم بالفعل.":"تعذر إنشاء الحساب.")}
+};
+$("wlist").addEventListener("click",e=>{
+  const t=e.target.closest("[data-wt]"),d=e.target.closest("[data-wd]");
+  if(t){const w=workers.find(x=>x.id===t.dataset.wt);db.collection("workers").doc(w.id).update({active:w.active===false})}
+  if(d&&confirm("حذف هذا العامل؟"))db.collection("workers").doc(d.dataset.wd).delete();
+});
+}else{document.body.innerHTML='<div style="max-width:420px;margin:15vh auto;padding:24px;text-align:center;line-height:2;color:#f7ecd9;font-family:Cairo,Tahoma,sans-serif"><h2 style="color:#f9e29c">الصفحة محتاجة إعداد Firebase</h2><p>افتح الصفحة من رابط موقعك بعد رفع الملفات، وتأكد إن <b>config.js</b> فيه بيانات مشروعك ومرفوع جنب الصفحة.</p></div>'}
+</script>
+</body>
+</html>

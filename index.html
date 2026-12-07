@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16050a">
+<title>طلبات في السريع</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#14040a;--wine:#4a0a16;--wine2:#6d1224;
+  --g1:#f9e29c;--g2:#d4a43a;--g3:#a8741a;
+  --gold:linear-gradient(135deg,#f9e29c 0%,#d4a43a 45%,#a8741a 72%,#f3d27a 100%);
+  --txt:#f7ecd9;--mute:#b9a48a;--hair:rgba(212,164,58,.28);--glass:rgba(255,255,255,.045);
+  --red:#ff7b7b;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Cairo','Segoe UI',Tahoma,sans-serif;background:#0b0205;color:var(--txt);display:flex;justify-content:center}
+.app{width:100%;max-width:480px;min-height:100vh;position:relative;padding-bottom:128px;
+  background:
+    radial-gradient(120% 55% at 50% 0%,rgba(212,164,58,.22),transparent 60%),
+    radial-gradient(90% 40% at 100% 30%,rgba(109,18,36,.55),transparent 70%),
+    repeating-linear-gradient(45deg,rgba(212,164,58,.035) 0 1px,transparent 1px 22px),
+    repeating-linear-gradient(-45deg,rgba(212,164,58,.035) 0 1px,transparent 1px 22px),
+    linear-gradient(180deg,#2a0711 0%,var(--bg) 55%)}
+/* header */
+header{padding:calc(22px + env(safe-area-inset-top,0px)) 20px 22px;text-align:center}
+.crest{width:68px;height:68px;margin:0 auto 12px;border-radius:50%;padding:3px;background:var(--gold);box-shadow:0 0 0 6px rgba(212,164,58,.12),0 10px 30px rgba(212,164,58,.3);animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
+.crest div{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 30% 25%,var(--wine2),#2b060e);display:grid;place-items:center;font-size:32px;font-weight:900;color:var(--g1);text-shadow:0 2px 8px rgba(0,0,0,.5)}
+h1{font-size:34px;font-weight:900;line-height:1.2;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent;animation:rise .9s .12s cubic-bezier(.2,.8,.2,1) both}
+.tag{color:var(--mute);font-size:13px;margin-top:4px;animation:rise .9s .22s both}
+.orn{display:flex;align-items:center;gap:10px;justify-content:center;margin:12px auto 0;color:var(--g2);font-size:11px}
+.orn::before,.orn::after{content:"";height:1px;width:60px;background:linear-gradient(90deg,transparent,var(--g2))}
+.orn::after{transform:scaleX(-1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* segmented */
+.seg{margin:18px 16px 0;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:18px;background:rgba(0,0,0,.4);border:1px solid var(--hair)}
+.seg button{font-family:inherit;font-size:15px;font-weight:700;color:var(--mute);background:transparent;border:0;border-radius:14px;padding:12px 6px;cursor:pointer;transition:.25s}
+.seg button.on{background:var(--gold);color:#3a0710;box-shadow:0 6px 16px rgba(212,164,58,.35)}
+main{padding:16px}
+.sheet{background:var(--glass);border:1px solid var(--hair);border-radius:22px;padding:18px;margin-bottom:14px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 12px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06)}
+.sheet h2{font-size:16px;font-weight:900;margin-bottom:14px;color:var(--g1);display:flex;align-items:center;gap:8px}
+.sheet h2 small{font-weight:400;color:var(--mute);font-size:12px}
+/* tiers */
+.tier{display:flex;gap:10px;margin-bottom:10px}.tier:last-child{margin-bottom:0}
+.fee{flex:0 0 58px;border-radius:14px;background:var(--gold);color:#3a0710;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:22px;line-height:1;box-shadow:0 6px 14px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.5)}
+.fee small{font-size:10px;font-weight:700;margin-top:3px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;flex:1;align-content:center}
+.chip{font-family:inherit;font-size:14px;font-weight:600;color:var(--txt);background:rgba(0,0,0,.28);border:1px solid var(--hair);border-radius:999px;padding:9px 14px;cursor:pointer;transition:.18s}
+.chip:active{transform:scale(.95)}
+.chip.on{background:var(--gold);color:#3a0710;border-color:transparent;font-weight:900;box-shadow:0 4px 14px rgba(212,164,58,.4)}
+/* fields */
+.f{margin-bottom:14px}.f:last-child{margin-bottom:0}
+label{display:block;font-size:13px;font-weight:700;color:var(--g1);margin-bottom:6px}
+.req{color:var(--red)}
+input,textarea{width:100%;font-family:inherit;font-size:16px;color:var(--txt);background:rgba(0,0,0,.35);border:1px solid var(--hair);border-radius:14px;padding:13px 14px;outline:none;transition:.2s}
+textarea{min-height:96px;resize:vertical;line-height:1.8}
+::placeholder{color:#8a7864}
+input:focus,textarea:focus{border-color:var(--g2);box-shadow:0 0 0 4px rgba(212,164,58,.16);background:rgba(0,0,0,.5)}
+input[type=tel]{direction:ltr;text-align:right}
+.bad{border-color:var(--red)!important;box-shadow:0 0 0 4px rgba(255,123,123,.14)!important}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.quick button{font-family:inherit;font-size:12px;font-weight:600;color:var(--g1);background:transparent;border:1px dashed var(--g3);border-radius:10px;padding:7px 11px;cursor:pointer}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stepper{display:flex;align-items:center;justify-content:space-between;background:rgba(0,0,0,.35);border:1px solid var(--hair);border-radius:14px;padding:5px}
+.stepper button{width:42px;height:42px;border:0;border-radius:11px;background:var(--gold);color:#3a0710;font-size:22px;font-weight:900;cursor:pointer}
+.stepper b{font-size:20px;color:var(--g1)}
+.ride-only{display:none}body.ride .ride-only{display:block}body.ride .order-only{display:none}
+.gps{width:100%;font-family:inherit;font-size:14px;font-weight:700;color:var(--g1);background:transparent;border:1px solid var(--g2);border-radius:14px;padding:12px;cursor:pointer;transition:.2s}
+.gps:active{background:rgba(212,164,58,.15)}.gps:disabled{opacity:.55}
+.gst{font-size:13px;font-weight:600;margin-top:8px;min-height:18px;color:var(--mute)}
+.gst.ok{color:#6fe39a}.gst.er{color:var(--red)}.gst a{color:var(--g1)}
+/* offices */
+.offices{display:grid;gap:9px}
+.office{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid var(--hair);border-radius:16px;background:rgba(0,0,0,.28);cursor:pointer;transition:.2s}
+.office.on{border-color:var(--g2);background:linear-gradient(135deg,rgba(212,164,58,.16),rgba(109,18,36,.3))}
+.office input{width:auto;accent-color:#d4a43a}
+.office b{display:block;font-size:15px}.office span{font-size:12px;color:var(--mute);direction:ltr;display:inline-block;letter-spacing:.5px}
+.err{display:none;background:rgba(255,123,123,.12);border:1px solid rgba(255,123,123,.4);color:var(--red);font-weight:700;font-size:14px;padding:11px 14px;border-radius:14px}
+.err.show{display:block}
+/* bar */
+.bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:5;display:flex;gap:14px;align-items:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:rgba(20,4,10,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--hair)}
+.tot small{display:block;font-size:11px;color:var(--mute)}
+.tot b{font-size:26px;font-weight:900;line-height:1.1;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.tot b i{font-style:normal;font-size:12px;margin-right:4px}
+.send{flex:1;position:relative;overflow:hidden;font-family:inherit;font-size:16px;font-weight:900;color:#fff;background:linear-gradient(135deg,#2fd06b,#15803d);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:15px 10px;cursor:pointer;box-shadow:0 8px 22px rgba(31,168,85,.38)}
+.send::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:shine 4.5s 1.5s infinite}
+@keyframes shine{0%{left:-60%}30%,100%{left:140%}}
+.send:active{transform:scale(.97)}
+:focus-visible{outline:2px solid var(--g1);outline-offset:2px}
+#track{display:none;text-align:center;padding:26px 18px}body.tracking #track{display:block}
+body.tracking main>.sheet:not(#track),body.tracking .bar,body.tracking .seg{display:none}
+.tk-i{font-size:58px}.tk-s{font-size:20px;font-weight:900;color:var(--g1);margin:10px 0}
+.tk-d{font-size:14px;color:var(--mute);line-height:1.9;white-space:pre-wrap}
+.tk-b{margin-top:16px;font-family:inherit;font-weight:700;font-size:14px;color:var(--g1);background:transparent;border:1px solid var(--g2);border-radius:12px;padding:11px 20px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="crest"><div>س</div></div>
+  <h1>طلبات في السريع</h1>
+  <p class="tag">توصيل ومشاوير بمستوى مختلف في مؤنسة والقرى المجاورة</p>
+  <div class="orn">✦ ✦ ✦</div>
+</header>
+<div class="seg" role="group" aria-label="نوع الخدمة">
+  <button type="button" id="bOrder" class="on">🛍️ طلبات ومشتريات</button>
+  <button type="button" id="bRide">🚗 مشوار (أوبر)</button>
+</div>
+
+<main>
+  <section class="sheet" id="track" aria-live="polite">
+    <div class="tk-i" id="tkI"></div><div class="tk-s" id="tkS"></div><div class="tk-d" id="tkD"></div>
+    <button type="button" class="tk-b" id="tkB"></button>
+  </section>
+  <section class="sheet">
+    <h2>وجهة التوصيل <small>اختر قريتك</small></h2>
+    <div id="tiers"></div>
+  </section>
+
+  <section class="sheet">
+    <h2 id="dTitle">ما الذي تحتاجه؟</h2>
+    <div class="f order-only">
+      <div class="quick" id="quick"></div>
+      <textarea id="details" placeholder="اكتب طلبك بالتفصيل... مثال: كيلو طماطم + 10 عيش"></textarea>
+    </div>
+    <div class="ride-only">
+      <div class="row2 f">
+        <div><label for="from">من <span class="req">*</span></label><input id="from" placeholder="مكان الركوب"></div>
+        <div><label for="to">إلى <span class="req">*</span></label><input id="to" placeholder="الوجهة"></div>
+      </div>
+      <div class="f"><label>عدد الركاب</label>
+        <div class="stepper"><button type="button" id="plus">+</button><b id="pax">1</b><button type="button" id="minus">−</button></div>
+      </div>
+      <div class="f"><label for="note">ملاحظات (اختياري)</label><input id="note" placeholder="الوقت، شنطة، ..."></div>
+    </div>
+    <div class="f"><label for="address">العنوان / أقرب علامة مميزة</label><input id="address" placeholder="مثال: بجوار مسجد الرحمن"></div>
+    <div class="f">
+      <button type="button" class="gps" id="gps">📍 أرسل موقعي الحالي (GPS) — اختياري</button>
+      <div class="gst" id="gst" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="sheet">
+    <h2>بيانات التواصل</h2>
+    <div class="f"><label for="name">الاسم <span class="req">*</span></label><input id="name" autocomplete="name" placeholder="اسمك الكريم"></div>
+    <div class="f"><label for="phone">رقم الموبايل <span class="req">*</span></label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX"></div>
+    <div class="f"><label>أرسل الطلب إلى</label><div class="offices" id="offices"></div></div>
+  </section>
+
+  <div class="err" id="err" role="alert"></div>
+</main>
+
+<div class="bar">
+  <div class="tot"><small>تكلفة التوصيل</small><b id="tVal">—</b></div>
+  <button type="button" class="send" id="send">إرسال الطلب عبر واتساب</button>
+</div>
+</div>
+
+<script src="config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const TIERS=[{fee:15,v:["مؤنسة","منشأة جريس"]},{fee:20,v:["الإسعاف","عزبة بهجت أو طعيمة","طهواي"]},{fee:30,v:["شما","كفر الطرينة أو دلهمو","محطة الرملة"]}];
+const OFFICES=[{n:"أ/ عبد الحميد محمد",p:"01284225716",w:"201284225716"},{n:"أ/ محمد محروس",p:"01284252387",w:"201284252387"}];
+const QUICK=["🥬 خضار وفاكهة","💊 صيدلية","🛒 سوبر ماركت","🥖 مخبز","🍗 أكل جاهز"];
+const $=id=>document.getElementById(id);
+let mode="order",village="",fee=null,office=0,pax=1,loc="";
+let db=null,auth=null;
+try{if(window.FB_CONFIG&&window.firebase&&FB_CONFIG.projectId&&!/ضع_هنا/.test(FB_CONFIG.projectId)){firebase.initializeApp(FB_CONFIG);db=firebase.firestore();auth=firebase.auth()}}catch(e){}
+const ensureUid=()=>auth?auth.signInAnonymously().then(c=>c.user.uid).catch(()=>null):Promise.resolve(null);
+async function saveOrder(o){
+  if(!db)return null;
+  const uid=await ensureUid();if(!uid)return null;
+  const ref=db.collection("orders").doc();
+  try{
+    await Promise.race([ref.set({...o,uid,status:"new",worker:"",createdAt:firebase.firestore.FieldValue.serverTimestamp()}),new Promise((_,r)=>setTimeout(r,4000))]);
+    try{localStorage.setItem("oid",ref.id)}catch(e){}
+    return ref.id;
+  }catch(e){return null}
+}
+
+$("tiers").innerHTML=TIERS.map(t=>`<div class="tier"><div class="fee">${t.fee}<small>جنيه</small></div><div class="chips">${t.v.map(v=>`<button type="button" class="chip" data-v="${v}" data-f="${t.fee}">${v}</button>`).join("")}</div></div>`).join("");
+document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{
+  document.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));
+  c.classList.add("on");village=c.dataset.v;fee=+c.dataset.f;
+  $("tVal").innerHTML=`${fee}<i>جنيه</i>`;
+});
+$("quick").innerHTML=QUICK.map(q=>`<button type="button">${q}</button>`).join("");
+$("quick").querySelectorAll("button").forEach(b=>b.onclick=()=>{const d=$("details");d.value+=(d.value&&!d.value.endsWith("\n")?"\n":"")+b.textContent+": ";d.focus()});
+$("offices").innerHTML=OFFICES.map((o,i)=>`<label class="office ${i?"":"on"}"><input type="radio" name="of" value="${i}" ${i?"":"checked"}><div><b>${o.n}</b><span>${o.p}</span></div></label>`).join("");
+document.querySelectorAll("input[name=of]").forEach(r=>r.onchange=()=>{office=+r.value;document.querySelectorAll(".office").forEach((l,i)=>l.classList.toggle("on",i===office))});
+
+function setMode(m){
+  mode=m;document.body.classList.toggle("ride",m==="ride");
+  $("bOrder").classList.toggle("on",m==="order");$("bRide").classList.toggle("on",m==="ride");
+  $("dTitle").textContent=m==="order"?"ما الذي تحتاجه؟":"تفاصيل المشوار";
+  $("send").textContent=m==="order"?"إرسال الطلب عبر واتساب":"إرسال المشوار عبر واتساب";
+}
+$("bOrder").onclick=()=>setMode("order");$("bRide").onclick=()=>setMode("ride");
+$("plus").onclick=()=>{pax=Math.min(6,pax+1);$("pax").textContent=pax};
+$("minus").onclick=()=>{pax=Math.max(1,pax-1);$("pax").textContent=pax};
+
+$("gps").onclick=()=>{
+  const g=$("gst");
+  if(!navigator.geolocation){g.className="gst er";g.textContent="❌ المتصفح لا يدعم تحديد الموقع.";return}
+  $("gps").disabled=true;g.className="gst";g.textContent="⏳ جارٍ تحديد موقعك...";
+  navigator.geolocation.getCurrentPosition(p=>{
+    loc=`https://www.google.com/maps?q=${p.coords.latitude.toFixed(6)},${p.coords.longitude.toFixed(6)}`;
+    g.className="gst ok";g.innerHTML=`✅ تم التقاط موقعك — <a href="${loc}" target="_blank" rel="noopener">عرض على الخريطة</a>`;$("gps").disabled=false;
+  },e=>{
+    loc="";const m=e.code===1?"تم رفض إذن الموقع، فعّله من إعدادات المتصفح.":e.code===2?"الموقع غير متاح، شغّل الـ GPS.":"انتهت مهلة التحديد، حاول مرة أخرى.";
+    g.className="gst er";g.textContent="❌ "+m+" يمكنك كتابة العنوان يدوياً.";$("gps").disabled=false;
+  },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+};
+
+$("send").onclick=async()=>{
+  const name=$("name").value.trim(),phone=$("phone").value.trim(),addr=$("address").value.trim();
+  const miss=[];["tiers","details","from","to","name","phone"].forEach(i=>$(i).classList.remove("bad"));
+  if(!village){miss.push("القرية");$("tiers").classList.add("bad")}
+  let body="";
+  if(mode==="order"){body=$("details").value.trim();if(!body){miss.push("تفاصيل الطلب");$("details").classList.add("bad")}}
+  else{
+    const f=$("from").value.trim(),t=$("to").value.trim();
+    if(!f){miss.push("مكان الركوب");$("from").classList.add("bad")}
+    if(!t){miss.push("الوجهة");$("to").classList.add("bad")}
+    body=`من: ${f}\nإلى: ${t}\nعدد الركاب: ${pax}`+($("note").value.trim()?`\nملاحظات: ${$("note").value.trim()}`:"");
+  }
+  if(!name){miss.push("الاسم");$("name").classList.add("bad")}
+  if(!phone){miss.push("رقم الموبايل");$("phone").classList.add("bad")}
+  const er=$("err");
+  if(miss.length){er.textContent="من فضلك أكمل: "+miss.join("، ");er.classList.add("show");er.scrollIntoView({behavior:"smooth",block:"center"});return}
+  er.classList.remove("show");
+  let m=`🔔 *طلب جديد — طلبات في السريع*\n━━━━━━━━━━━━━━\n`;
+  m+=`📌 *الخدمة:* ${mode==="order"?"🛍️ طلبات ومشتريات":"🚗 مشوار (أوبر)"}\n🏘️ *القرية:* ${village}\n💰 *تكلفة التوصيل:* ${fee} جنيه\n`;
+  m+=`📝 *${mode==="order"?"تفاصيل الطلب":"تفاصيل المشوار"}:*\n${body}\n`;
+  if(addr)m+=`🏠 *العنوان / العلامة المميزة:* ${addr}\n`;
+  if(loc)m+=`📍 *الموقع على الخريطة:* ${loc}\n`;
+  m+=`━━━━━━━━━━━━━━\n👤 *الاسم:* ${name}\n📱 *الموبايل:* ${phone}`;
+  $("send").disabled=true;$("send").textContent="جارٍ الإرسال...";
+  const oid=await saveOrder({service:mode,village,fee,details:body,address:addr,loc,name,phone,office:OFFICES[office].n});
+  if(oid)track(oid);
+  $("send").disabled=false;setMode(mode);
+  window.location.href=`https://wa.me/${OFFICES[office].w}?text=${encodeURIComponent(m)}`;
+};
+
+// ===== متابعة الطلب ثم مسح كل البيانات بعد انتهائه =====
+let tUnsub=null;
+function wipe(){
+  try{localStorage.removeItem("oid");localStorage.removeItem("tsc")}catch(e){}
+  if(tUnsub){tUnsub();tUnsub=null}
+}
+async function purge(ref){
+  wipe();
+  try{await ref.delete()}catch(e){}
+  try{if(auth&&auth.currentUser)await auth.currentUser.delete()}catch(e){try{await auth.signOut()}catch(_){}}
+}
+function showTrack(ico,st,sub,btn){
+  document.body.classList.add("tracking");
+  $("tkI").textContent=ico;$("tkS").textContent=st;$("tkD").textContent=sub;
+  const b=$("tkB");b.style.display=btn?"inline-block":"none";
+  if(btn){b.textContent=btn.t;b.onclick=btn.f}
+}
+async function track(id){
+  if(!db||tUnsub)return;
+  await ensureUid();
+  const ref=db.collection("orders").doc(id);
+  tUnsub=ref.onSnapshot(s=>{
+    if(!s.exists){if(!s.metadata.hasPendingWrites){wipe();document.body.classList.remove("tracking")}return}
+    const o=s.data(),sum=o.village+" • "+o.fee+" جنيه\n"+o.details;
+    if(o.status==="new")showTrack("🔎","تم استلام طلبك — جارٍ البحث عن مندوب",sum+"\n\nتقدر تقفل الصفحة وترجع تتابعه في أي وقت.",{t:"إلغاء الطلب",f:()=>{if(confirm("إلغاء الطلب؟"))ref.update({status:"cancelled"}).catch(()=>{})}});
+    else if(o.status==="accepted")showTrack("🛵","المندوب "+(o.worker||"")+" استلم طلبك وفي الطريق",sum,null);
+    else{
+      const done=o.status==="done";
+      showTrack(done?"🎉":"❌",done?"تم التوصيل — شكراً لك":"تم إلغاء الطلب","تم مسح بياناتك من النظام بالكامل.",{t:"طلب جديد",f:()=>location.reload()});
+      purge(ref);
+    }
+  },()=>{});
+}
+try{const id=localStorage.getItem("oid");if(id)track(id)}catch(e){}
+</script>
+</body>
+</html>
